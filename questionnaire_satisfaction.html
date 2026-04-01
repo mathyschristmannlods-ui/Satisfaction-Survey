@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Évaluation de la formation — Les Veilleurs</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream:   #FAF7F2;
+  --warm:    #F0EAE0;
+  --gold:    #C8973A;
+  --gold-l:  #F5DFA0;
+  --slate:   #2C3E50;
+  --slate-m: #4A5568;
+  --slate-l: #8A9BB0;
+  --teal:    #2A7B6F;
+  --teal-l:  #D0EFEB;
+  --red:     #C0392B;
+  --white:   #FFFFFF;
+  --shadow:  rgba(44,62,80,0.10);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--cream);
+  color: var(--slate);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Decorative background ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 95% 5%,  rgba(200,151,58,0.10) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 70% at 5%  95%,  rgba(42,123,111,0.08) 0%, transparent 55%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Thin top accent bar ── */
+body::after {
+  content: '';
+  position: fixed; top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--teal), var(--gold), var(--teal));
+  z-index: 100;
+}
+
+.wrap {
+  position: relative; z-index: 1;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 60px 24px 80px;
+}
+
+/* ── Progress ── */
+.progress-track {
+  height: 3px;
+  background: var(--warm);
+  border-radius: 99px;
+  margin-bottom: 6px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--teal), var(--gold));
+  border-radius: 99px;
+  transition: width 0.6s cubic-bezier(.4,0,.2,1);
+  width: 0%;
+}
+.progress-label {
+  text-align: right;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--slate-l);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 40px;
+}
+
+/* ── Header ── */
+.header { margin-bottom: 48px; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--teal-l);
+  color: var(--teal);
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.10em; text-transform: uppercase;
+  padding: 5px 14px; border-radius: 99px;
+  margin-bottom: 20px;
+}
+
+.badge::before { content: '✦'; font-size: 9px; }
+
+h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(28px, 5vw, 40px);
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--slate);
+  margin-bottom: 14px;
+}
+
+h1 em { font-style: italic; color: var(--gold); }
+
+.subtitle {
+  font-size: 15px;
+  color: var(--slate-m);
+  line-height: 1.7;
+  max-width: 500px;
+  font-weight: 300;
+}
+
+/* ── Section ── */
+.section {
+  margin-bottom: 40px;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+.section.visible { opacity: 1; transform: translateY(0); }
+
+.section-label {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 10px; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 20px;
+}
+.section-label::after {
+  content: '';
+  flex: 1; height: 1px;
+  background: linear-gradient(90deg, var(--gold-l), transparent);
+}
+
+/* ── Card ── */
+.card {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 26px 28px;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 16px var(--shadow);
+  border: 1px solid rgba(200,151,58,0.08);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+.card:hover { box-shadow: 0 6px 28px var(--shadow); transform: translateY(-1px); }
+
+.q-text {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--slate);
+  line-height: 1.55;
+  margin-bottom: 18px;
+}
+
+.required-mark { color: var(--gold); margin-left: 3px; }
+
+/* ── Stars ── */
+.stars-wrap { display: flex; flex-direction: column; gap: 6px; }
+
+.stars-row {
+  display: flex; align-items: center; gap: 6px;
+}
+
+.star-group { display: flex; gap: 4px; }
+
+.star {
+  width: 36px; height: 36px;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.15s ease;
+}
+.star:hover { transform: scale(1.15); }
+.star:active { transform: scale(0.95); }
+
+.star svg { width: 100%; height: 100%; display: block; }
+.star svg path {
+  fill: var(--warm);
+  stroke: var(--gold-l);
+  stroke-width: 1.5;
+  transition: fill 0.18s ease, stroke 0.18s ease;
+}
+.star.lit svg path { fill: var(--gold); stroke: var(--gold); }
+.star.partial svg path { fill: var(--gold-l); stroke: var(--gold); }
+
+.star-hint {
+  font-size: 12px;
+  color: var(--slate-l);
+  font-style: italic;
+  min-width: 90px;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+.star-hint.active { color: var(--gold); font-style: normal; font-weight: 500; }
+
+.stars-labels {
+  display: flex; justify-content: space-between;
+  font-size: 10px; color: var(--slate-l);
+  font-weight: 500; letter-spacing: 0.04em;
+  padding: 0 2px;
+}
+
+/* ── Radio ── */
+.radio-group { display: flex; flex-direction: column; gap: 9px; }
+
+.radio-opt {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 16px;
+  border-radius: 10px;
+  border: 1.5px solid var(--warm);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  user-select: none;
+}
+.radio-opt:hover { border-color: var(--gold-l); background: #FFFDF7; }
+.radio-opt.checked { border-color: var(--gold); background: rgba(200,151,58,0.06); }
+
+.radio-dot {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 2px solid var(--warm);
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.18s ease;
+}
+.radio-opt.checked .radio-dot { border-color: var(--gold); background: var(--gold); }
+.radio-opt.checked .radio-dot::after {
+  content: '';
+  width: 6px; height: 6px; border-radius: 50%;
+  background: white;
+}
+
+.radio-text { font-size: 14px; color: var(--slate-m); }
+.radio-opt.checked .radio-text { color: var(--slate); font-weight: 500; }
+
+/* ── Scale (NPS-style) ── */
+.scale-group { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.scale-btn {
+  flex: 1; min-width: 40px; max-width: 52px;
+  padding: 10px 4px;
+  border-radius: 10px;
+  border: 1.5px solid var(--warm);
+  background: var(--white);
+  font-size: 14px; font-weight: 500; color: var(--slate-m);
+  cursor: pointer; text-align: center;
+  transition: all 0.16s ease;
+}
+.scale-btn:hover { border-color: var(--gold-l); color: var(--slate); }
+.scale-btn.active { background: var(--gold); border-color: var(--gold); color: white; font-weight: 600; }
+
+.scale-labels {
+  display: flex; justify-content: space-between;
+  font-size: 11px; color: var(--slate-l);
+  margin-top: 6px; padding: 0 2px;
+}
+
+/* ── Checkboxes ── */
+.check-group { display: flex; flex-direction: column; gap: 8px; }
+
+.check-opt {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1.5px solid var(--warm);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  user-select: none;
+}
+.check-opt:hover { border-color: var(--gold-l); background: #FFFDF7; }
+.check-opt.checked { border-color: var(--teal); background: rgba(42,123,111,0.05); }
+
+.check-box {
+  width: 18px; height: 18px; border-radius: 5px;
+  border: 2px solid var(--warm);
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.18s ease;
+  font-size: 11px;
+}
+.check-opt.checked .check-box { border-color: var(--teal); background: var(--teal); color: white; }
+.check-text { font-size: 14px; color: var(--slate-m); }
+.check-opt.checked .check-text { color: var(--slate); font-weight: 500; }
+
+/* ── Textarea ── */
+.textarea-wrap { position: relative; }
+
+textarea {
+  width: 100%; min-height: 100px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1.5px solid var(--warm);
+  background: var(--cream);
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px; color: var(--slate);
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  line-height: 1.6;
+}
+textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(200,151,58,0.10); }
+textarea::placeholder { color: var(--slate-l); font-style: italic; }
+
+.char-count {
+  position: absolute; bottom: 10px; right: 14px;
+  font-size: 11px; color: var(--slate-l);
+}
+
+/* ── Submit ── */
+.submit-wrap { text-align: center; margin-top: 48px; }
+
+.btn-submit {
+  font-family: 'Outfit', sans-serif;
+  font-size: 15px; font-weight: 600;
+  padding: 16px 48px;
+  border-radius: 99px;
+  border: none; cursor: pointer;
+  background: linear-gradient(135deg, var(--teal) 0%, #1E6055 100%);
+  color: white;
+  letter-spacing: 0.04em;
+  box-shadow: 0 6px 24px rgba(42,123,111,0.30);
+  transition: all 0.22s ease;
+  position: relative; overflow: hidden;
+}
+.btn-submit::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.12), transparent);
+  opacity: 0; transition: opacity 0.2s ease;
+}
+.btn-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(42,123,111,0.38); }
+.btn-submit:hover::before { opacity: 1; }
+.btn-submit:active { transform: translateY(0); }
+
+.btn-note { font-size: 12px; color: var(--slate-l); margin-top: 12px; font-style: italic; }
+
+/* ── Thank you screen ── */
+.thankyou {
+  display: none;
+  text-align: center;
+  padding: 60px 20px;
+  animation: fadeIn 0.6s ease forwards;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+.ty-icon {
+  font-size: 64px; margin-bottom: 24px;
+  animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.3s both;
+}
+@keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+
+.ty-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px; font-weight: 700;
+  color: var(--slate); margin-bottom: 12px;
+}
+.ty-sub { font-size: 16px; color: var(--slate-m); line-height: 1.7; max-width: 420px; margin: 0 auto 36px; font-weight: 300; }
+
+.score-display {
+  display: inline-flex; flex-direction: column; align-items: center;
+  background: var(--white);
+  border-radius: 20px;
+  padding: 28px 48px;
+  box-shadow: 0 4px 24px var(--shadow);
+  border: 1px solid rgba(200,151,58,0.12);
+  margin-bottom: 32px;
+}
+.score-big { font-family: 'Playfair Display', serif; font-size: 52px; font-weight: 700; color: var(--gold); }
+.score-label { font-size: 13px; color: var(--slate-l); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+
+.btn-restart {
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px; font-weight: 500;
+  padding: 12px 32px; border-radius: 99px;
+  border: 1.5px solid var(--warm);
+  background: transparent; color: var(--slate-m);
+  cursor: pointer; transition: all 0.2s ease;
+}
+.btn-restart:hover { border-color: var(--gold); color: var(--slate); background: rgba(200,151,58,0.05); }
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+  .card { padding: 20px 18px; }
+  .scale-btn { min-width: 32px; font-size: 13px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Progress -->
+  <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+  <div class="progress-label" id="progLabel">0 / 15 réponses</div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="badge">Évaluation de formation</div>
+    <h1>Votre avis sur<br><em>la formation</em></h1>
+    <p class="subtitle">Quelques minutes pour partager votre ressenti. Vos réponses nous aident à améliorer la qualité de cette formation pour les prochains apprenants.</p>
+  </div>
+
+  <!-- FORM -->
+  <div id="formWrap">
+
+    <!-- SECTION A -->
+    <div class="section" id="s1">
+      <div class="section-label">A — Appréciation générale</div>
+
+      <!-- Q1 -->
+      <div class="card">
+        <div class="q-text">Note globale de la formation<span class="required-mark">✦</span></div>
+        <div class="stars-wrap">
+          <div class="stars-row">
+            <div class="star-group" id="stars-1"></div>
+            <span class="star-hint" id="hint-1">—</span>
+          </div>
+          <div class="stars-labels">
+            <span>Très décevante</span><span>Excellente</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="card">
+        <div class="q-text">Les objectifs pédagogiques étaient clairement définis<span class="required-mark">✦</span></div>
+        <div class="radio-group" id="radio-2">
+          <div class="radio-opt" data-val="Tout à fait d'accord"><div class="radio-dot"></div><span class="radio-text">Tout à fait d'accord</span></div>
+          <div class="radio-opt" data-val="Plutôt d'accord"><div class="radio-dot"></div><span class="radio-text">Plutôt d'accord</span></div>
+          <div class="radio-opt" data-val="Plutôt en désaccord"><div class="radio-dot"></div><span class="radio-text">Plutôt en désaccord</span></div>
+          <div class="radio-opt" data-val="Pas du tout d'accord"><div class="radio-dot"></div><span class="radio-text">Pas du tout d'accord</span></div>
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="card">
+        <div class="q-text">Le contenu correspondait à vos attentes initiales<span class="required-mark">✦</span></div>
+        <div class="radio-group" id="radio-3">
+          <div class="radio-opt" data-val="Tout à fait"><div class="radio-dot"></div><span class="radio-text">Tout à fait</span></div>
+          <div class="radio-opt" data-val="En grande partie"><div class="radio-dot"></div><span class="radio-text">En grande partie</span></div>
+          <div class="radio-opt" data-val="Partiellement"><div class="radio-dot"></div><span class="radio-text">Partiellement</span></div>
+          <div class="radio-opt" data-val="Pas vraiment"><div class="radio-dot"></div><span class="radio-text">Pas vraiment</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION B -->
+    <div class="section" id="s2">
+      <div class="section-label">B — Contenu & Pédagogie</div>
+
+      <!-- Q4 -->
+      <div class="card">
+        <div class="q-text">Qualité des ressources pédagogiques (fiches, vidéos, quiz)<span class="required-mark">✦</span></div>
+        <div class="stars-wrap">
+          <div class="stars-row">
+            <div class="star-group" id="stars-4"></div>
+            <span class="star-hint" id="hint-4">—</span>
+          </div>
+          <div class="stars-labels">
+            <span>Insuffisante</span><span>Excellente</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="card">
+        <div class="q-text">Le niveau de difficulté était adapté à votre profil<span class="required-mark">✦</span></div>
+        <div class="radio-group" id="radio-5">
+          <div class="radio-opt" data-val="Trop facile"><div class="radio-dot"></div><span class="radio-text">Trop facile</span></div>
+          <div class="radio-opt" data-val="Adapté"><div class="radio-dot"></div><span class="radio-text">Adapté — ni trop facile, ni trop difficile</span></div>
+          <div class="radio-opt" data-val="Un peu difficile"><div class="radio-dot"></div><span class="radio-text">Un peu difficile</span></div>
+          <div class="radio-opt" data-val="Trop difficile"><div class="radio-dot"></div><span class="radio-text">Trop difficile</span></div>
+        </div>
+      </div>
+
+      <!-- Q6 -->
+      <div class="card">
+        <div class="q-text">Quels modules avez-vous trouvés les plus utiles ? <em style="font-size:12px;color:var(--slate-l)">(plusieurs choix possibles)</em></div>
+        <div class="check-group" id="check-6">
+          <div class="check-opt" data-val="Démarches administratives"><div class="check-box"></div><span class="check-text">📋 Démarches administratives</span></div>
+          <div class="check-opt" data-val="Inspection du véhicule"><div class="check-box"></div><span class="check-text">🛠️ Inspection du véhicule</span></div>
+          <div class="check-opt" data-val="Techniques de négociation"><div class="check-box"></div><span class="check-text">💬 Techniques de négociation</span></div>
+          <div class="check-opt" data-val="Vérification légale HistoVec"><div class="check-box"></div><span class="check-text">⚖️ Vérification légale (HistoVec)</span></div>
+          <div class="check-opt" data-val="Offre d'achat"><div class="check-box"></div><span class="check-text">📝 Offre d'achat</span></div>
+          <div class="check-opt" data-val="Quiz de connaissances"><div class="check-box"></div><span class="check-text">📊 Quiz de connaissances</span></div>
+        </div>
+      </div>
+
+      <!-- Q7 -->
+      <div class="card">
+        <div class="q-text">Les exercices pratiques (quiz, offre d'achat) ont renforcé votre compréhension<span class="required-mark">✦</span></div>
+        <div class="radio-group" id="radio-7">
+          <div class="radio-opt" data-val="Tout à fait d'accord"><div class="radio-dot"></div><span class="radio-text">Tout à fait d'accord</span></div>
+          <div class="radio-opt" data-val="Plutôt d'accord"><div class="radio-dot"></div><span class="radio-text">Plutôt d'accord</span></div>
+          <div class="radio-opt" data-val="Plutôt en désaccord"><div class="radio-dot"></div><span class="radio-text">Plutôt en désaccord</span></div>
+          <div class="radio-opt" data-val="Pas du tout d'accord"><div class="radio-dot"></div><span class="radio-text">Pas du tout d'accord</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION C -->
+    <div class="section" id="s3">
+      <div class="section-label">C — Organisation & Format</div>
+
+      <!-- Q8 -->
+      <div class="card">
+        <div class="q-text">La durée totale de la formation était<span class="required-mark">✦</span></div>
+        <div class="radio-group" id="radio-8">
+          <div class="radio-opt" data-val="Trop courte"><div class="radio-dot"></div><span class="radio-text">Trop courte — j'aurais voulu aller plus loin</span></div>
+          <div class="radio-opt" data-val="Idéale"><div class="radio-dot"></div><span class="radio-text">Idéale</span></div>
+          <div class="radio-opt" data-val="Un peu longue"><div class="radio-dot"></div><span class="radio-text">Un peu longue</span></div>
+          <div class="radio-opt" data-val="Trop longue"><div class="radio-dot"></div><span class="radio-text">Trop longue</span></div>
+        </div>
+      </div>
+
+      <!-- Q9 -->
+      <div class="card">
+        <div class="q-text">Le format en autonomie vous a convenu<span class="required-mark">✦</span></div>
+        <div class="radio-group" id="radio-9">
+          <div class="radio-opt" data-val="Très adapté"><div class="radio-dot"></div><span class="radio-text">Très adapté — je préfère apprendre à mon rythme</span></div>
+          <div class="radio-opt" data-val="Adapté"><div class="radio-dot"></div><span class="radio-text">Adapté</span></div>
+          <div class="radio-opt" data-val="J'aurais préféré un formateur"><div class="radio-dot"></div><span class="radio-text">J'aurais préféré un accompagnement par un formateur</span></div>
+          <div class="radio-opt" data-val="Les deux à la fois"><div class="radio-dot"></div><span class="radio-text">Un format mixte (autonomie + formateur) aurait été idéal</span></div>
+        </div>
+      </div>
+
+      <!-- Q10 stars -->
+      <div class="card">
+        <div class="q-text">Clarté et lisibilité des supports (mise en page, langage)<span class="required-mark">✦</span></div>
+        <div class="stars-wrap">
+          <div class="stars-row">
+            <div class="star-group" id="stars-10"></div>
+            <span class="star-hint" id="hint-10">—</span>
+          </div>
+          <div class="stars-labels">
+            <span>Très confus</span><span>Très clair</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION D -->
+    <div class="section" id="s4">
+      <div class="section-label">D — Impact & Recommandation</div>
+
+      <!-- Q11 -->
+      <div class="card">
+        <div class="q-text">Suite à cette formation, vous vous sentez capable d'acheter une voiture d'occasion sereinement<span class="required-mark">✦</span></div>
+        <div class="radio-group" id="radio-11">
+          <div class="radio-opt" data-val="Tout à fait"><div class="radio-dot"></div><span class="radio-text">Tout à fait — je me sens prêt(e)</span></div>
+          <div class="radio-opt" data-val="En grande partie"><div class="radio-dot"></div><span class="radio-text">En grande partie</span></div>
+          <div class="radio-opt" data-val="Partiellement"><div class="radio-dot"></div><span class="radio-text">Partiellement — il me manque encore quelques points</span></div>
+          <div class="radio-opt" data-val="Pas encore"><div class="radio-dot"></div><span class="radio-text">Pas encore — j'ai besoin de plus de pratique</span></div>
+        </div>
+      </div>
+
+      <!-- Q12 NPS -->
+      <div class="card">
+        <div class="q-text">Recommanderiez-vous cette formation à un proche ?<span class="required-mark">✦</span><br><small style="color:var(--slate-l);font-weight:400"> 0 = Certainement pas &nbsp;·&nbsp; 10 = Absolument oui</small></div>
+        <div class="scale-group" id="scale-12"></div>
+        <div class="scale-labels"><span>0</span><span>10</span></div>
+      </div>
+
+      <!-- Q13 stars -->
+      <div class="card">
+        <div class="q-text">Note de satisfaction globale des formateurs / concepteurs<span class="required-mark">✦</span></div>
+        <div class="stars-wrap">
+          <div class="stars-row">
+            <div class="star-group" id="stars-13"></div>
+            <span class="star-hint" id="hint-13">—</span>
+          </div>
+          <div class="stars-labels">
+            <span>À améliorer</span><span>Parfait</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION E -->
+    <div class="section" id="s5">
+      <div class="section-label">E — Commentaires libres</div>
+
+      <!-- Q14 -->
+      <div class="card">
+        <div class="q-text">Ce que vous avez le plus apprécié dans cette formation</div>
+        <div class="textarea-wrap">
+          <textarea id="txt-14" placeholder="Partagez ce qui vous a le plus marqué, aidé ou surpris..." maxlength="500"></textarea>
+          <span class="char-count" id="cc-14">0 / 500</span>
+        </div>
+      </div>
+
+      <!-- Q15 -->
+      <div class="card">
+        <div class="q-text">Vos suggestions d'amélioration</div>
+        <div class="textarea-wrap">
+          <textarea id="txt-15" placeholder="Un contenu manquant, un exercice à modifier, un format à améliorer..." maxlength="500"></textarea>
+          <span class="char-count" id="cc-15">0 / 500</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <div class="submit-wrap">
+      <button class="btn-submit" id="submitBtn" onclick="submitForm()">Envoyer mon évaluation →</button>
+      <p class="btn-note">Les champs marqués <span style="color:var(--gold)">✦</span> sont obligatoires</p>
+      <p id="errorMsg" style="color:var(--red);font-size:13px;margin-top:10px;display:none;">Veuillez répondre à toutes les questions obligatoires.</p>
+    </div>
+
+  </div><!-- /formWrap -->
+
+  <!-- Thank you -->
+  <div class="thankyou" id="thankyou">
+    <div class="ty-icon">🏆</div>
+    <h2 class="ty-title">Merci pour votre retour !</h2>
+    <p class="ty-sub">Votre évaluation a bien été enregistrée. Elle contribuera à améliorer cette formation pour tous les futurs apprenants.</p>
+    <div class="score-display">
+      <div class="score-big" id="tyScore">—</div>
+      <div class="score-label">Score de satisfaction</div>
+    </div>
+    <br>
+    <button class="btn-restart" onclick="restartForm()">↩ Recommencer l'évaluation</button>
+  </div>
+
+</div><!-- /wrap -->
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────────────
+var state = {};
+var totalRequired = 10; // required questions
+
+// ── Star labels ───────────────────────────────────────────────────────────────
+var starLabels = ["","Insuffisant","Passable","Correct","Bien","Excellent"];
+
+// ── Build stars ───────────────────────────────────────────────────────────────
+function buildStars(id) {
+  var group = document.getElementById('stars-' + id);
+  var hint  = document.getElementById('hint-' + id);
+  for (var i = 1; i <= 5; i++) {
+    (function(val) {
+      var s = document.createElement('div');
+      s.className = 'star';
+      s.dataset.val = val;
+      s.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
+      s.addEventListener('click', function() {
+        state['stars-' + id] = val;
+        updateStars(id, val);
+        hint.textContent = starLabels[val];
+        hint.classList.add('active');
+        updateProgress();
+      });
+      s.addEventListener('mouseover', function() { updateStars(id, val, true); hint.textContent = starLabels[val]; });
+      s.addEventListener('mouseout',  function() {
+        updateStars(id, state['stars-' + id] || 0);
+        hint.textContent = state['stars-' + id] ? starLabels[state['stars-' + id]] : '—';
+      });
+      group.appendChild(s);
+    })(i);
+  }
+}
+
+function updateStars(id, val, hover) {
+  var stars = document.querySelectorAll('#stars-' + id + ' .star');
+  stars.forEach(function(s, i) {
+    s.classList.remove('lit', 'partial');
+    if (i < val) s.classList.add(hover ? 'partial' : 'lit');
+  });
+}
+
+// ── Build NPS scale ───────────────────────────────────────────────────────────
+function buildScale(id) {
+  var group = document.getElementById('scale-' + id);
+  for (var i = 0; i <= 10; i++) {
+    (function(val) {
+      var b = document.createElement('button');
+      b.className = 'scale-btn';
+      b.textContent = val;
+      b.addEventListener('click', function() {
+        state['scale-' + id] = val;
+        group.querySelectorAll('.scale-btn').forEach(function(x) { x.classList.remove('active'); });
+        b.classList.add('active');
+        updateProgress();
+      });
+      group.appendChild(b);
+    })(i);
+  }
+}
+
+// ── Radio setup ───────────────────────────────────────────────────────────────
+function setupRadio(id) {
+  var opts = document.querySelectorAll('#radio-' + id + ' .radio-opt');
+  opts.forEach(function(opt) {
+    opt.addEventListener('click', function() {
+      opts.forEach(function(o) { o.classList.remove('checked'); });
+      opt.classList.add('checked');
+      state['radio-' + id] = opt.dataset.val;
+      updateProgress();
+    });
+  });
+}
+
+// ── Checkbox setup ────────────────────────────────────────────────────────────
+function setupCheck(id) {
+  var opts = document.querySelectorAll('#check-' + id + ' .check-opt');
+  opts.forEach(function(opt) {
+    opt.addEventListener('click', function() {
+      opt.classList.toggle('checked');
+      var box = opt.querySelector('.check-box');
+      box.textContent = opt.classList.contains('checked') ? '✓' : '';
+      if (!state['check-' + id]) state['check-' + id] = [];
+      var val = opt.dataset.val;
+      var idx = state['check-' + id].indexOf(val);
+      if (idx === -1) state['check-' + id].push(val);
+      else state['check-' + id].splice(idx, 1);
+      updateProgress();
+    });
+  });
+}
+
+// ── Textarea charcount ────────────────────────────────────────────────────────
+function setupTextarea(id) {
+  var ta = document.getElementById('txt-' + id);
+  var cc = document.getElementById('cc-' + id);
+  ta.addEventListener('input', function() {
+    cc.textContent = ta.value.length + ' / 500';
+    state['txt-' + id] = ta.value;
+    updateProgress();
+  });
+}
+
+// ── Progress ──────────────────────────────────────────────────────────────────
+var requiredKeys = ['stars-1','radio-2','radio-3','stars-4','radio-5','radio-7',
+                    'radio-8','radio-9','stars-10','radio-11','scale-12','stars-13'];
+
+function countAnswered() {
+  return requiredKeys.filter(function(k) {
+    var v = state[k];
+    if (v === undefined || v === null) return false;
+    if (typeof v === 'number') return true;
+    if (typeof v === 'string') return v.length > 0;
+    if (Array.isArray(v)) return v.length > 0;
+    return false;
+  }).length;
+}
+
+function updateProgress() {
+  var n = countAnswered();
+  var pct = Math.round((n / requiredKeys.length) * 100);
+  document.getElementById('prog').style.width = pct + '%';
+  document.getElementById('progLabel').textContent = n + ' / ' + requiredKeys.length + ' réponses obligatoires';
+}
+
+// ── Scroll-reveal sections ────────────────────────────────────────────────────
+function revealSections() {
+  var sections = document.querySelectorAll('.section');
+  var io = new IntersectionObserver(function(entries) {
+    entries.forEach(function(e) {
+      if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.08 });
+  sections.forEach(function(s) { io.observe(s); });
+}
+
+// ── Compute score ─────────────────────────────────────────────────────────────
+function computeScore() {
+  // Stars: /5 each (3 stars questions)
+  // Radio: qualitative → 4=1.0, 3=0.75, 2=0.5, 1=0.25
+  // NPS: /10 normalized to /5
+  var starIds   = [1, 4, 10, 13];
+  var starTotal = 0; var starCount = 0;
+  starIds.forEach(function(id) {
+    var v = state['stars-' + id];
+    if (v) { starTotal += v; starCount++; }
+  });
+  var starAvg = starCount ? (starTotal / starCount) : 3;
+
+  var nps = state['scale-12'];
+  var npsNorm = (nps !== undefined) ? (nps / 10 * 5) : 3;
+
+  var overall = ((starAvg * 2) + npsNorm) / 3;
+  return Math.round(overall * 10) / 10;
+}
+
+// ── Submit ────────────────────────────────────────────────────────────────────
+function submitForm() {
+  var missing = requiredKeys.filter(function(k) {
+    var v = state[k];
+    if (v === undefined || v === null) return true;
+    if (typeof v === 'number') return false;
+    if (typeof v === 'string') return false;
+    return false;
+  });
+  if (missing.length > 0) {
+    document.getElementById('errorMsg').style.display = 'block';
+    return;
+  }
+  document.getElementById('errorMsg').style.display = 'none';
+
+  var score = computeScore();
+  document.getElementById('tyScore').textContent = score.toFixed(1) + ' / 5';
+
+  document.getElementById('formWrap').style.display = 'none';
+  var ty = document.getElementById('thankyou');
+  ty.style.display = 'block';
+
+  // Emoji based on score
+  var icon = score >= 4.5 ? '🏆' : score >= 3.5 ? '🌟' : score >= 2.5 ? '👍' : '📚';
+  ty.querySelector('.ty-icon').textContent = icon;
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function restartForm() {
+  state = {};
+  document.getElementById('formWrap').style.display = 'block';
+  document.getElementById('thankyou').style.display = 'none';
+
+  // Reset all UI
+  document.querySelectorAll('.radio-opt, .check-opt').forEach(function(el) { el.classList.remove('checked'); });
+  document.querySelectorAll('.check-box').forEach(function(el) { el.textContent = ''; });
+  document.querySelectorAll('.star').forEach(function(el) { el.classList.remove('lit','partial'); });
+  document.querySelectorAll('.scale-btn').forEach(function(el) { el.classList.remove('active'); });
+  document.querySelectorAll('textarea').forEach(function(el) { el.value = ''; });
+  document.querySelectorAll('.char-count').forEach(function(el) { el.textContent = '0 / 500'; });
+  document.querySelectorAll('.star-hint').forEach(function(el) { el.textContent = '—'; el.classList.remove('active'); });
+
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+buildStars(1); buildStars(4); buildStars(10); buildStars(13);
+buildScale(12);
+setupRadio(2); setupRadio(3); setupRadio(5); setupRadio(7);
+setupRadio(8); setupRadio(9); setupRadio(11);
+setupCheck(6);
+setupTextarea(14); setupTextarea(15);
+revealSections();
+updateProgress();
+
+// Trigger first section immediately
+setTimeout(function() { document.getElementById('s1').classList.add('visible'); }, 100);
+</script>
+</body>
+</html>
